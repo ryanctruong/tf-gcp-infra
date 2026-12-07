@@ -8,3 +8,7 @@ variable "region" {
   type        = string
   default     = "us-central1"
 }
+variable "ghostbuster_spreadsheet_id" {
+  description = "Private spreadsheet identifier used by Ghostbuster"
+  type        = string
+}
