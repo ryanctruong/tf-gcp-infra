@@ -30,7 +30,7 @@ resource "google_cloud_run_v2_service" "personal_website" {
       sandbox_launcher = false
       env {
         name  = "API_BASE_URL"
-        value = "${trimsuffix(google_cloud_run_v2_service.personal_website_api.uri, "/")}/"
+        value = "https://${google_cloud_run_v2_service.personal_website_api.name}-${data.google_project.current.number}.${google_cloud_run_v2_service.personal_website_api.location}.run.app/"
       }
       env {
         name  = "TRUST_CLOUDFLARE"
