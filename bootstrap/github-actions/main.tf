@@ -7,6 +7,7 @@ terraform {
       version = "~> 8.12.0"
     }
   }
+  # Backend configuration is initialized before input variables are available.
   backend "gcs" {
     bucket = "rt-pweb-prod-tfstate-bucket"
     prefix = "bootstrap/github-actions"
@@ -14,11 +15,13 @@ terraform {
 }
 
 provider "google" {
-  project = "rt-pweb-prod"
+  project = var.project_id
+  region  = var.region
 }
 
 locals {
-  project = "rt-pweb-prod"
+  state_bucket = "${var.project_id}-tfstate-bucket"
+  state_prefix = "terraform/${var.project_id}"
   read_permissions = [
     "resourcemanager.projects.get", "resourcemanager.projects.getIamPolicy",
     "iam.serviceAccounts.get", "iam.serviceAccounts.getIamPolicy", "iam.serviceAccounts.list",
@@ -46,13 +49,13 @@ locals {
 }
 
 resource "google_iam_workload_identity_pool" "terraform" {
-  project                   = local.project
+  project                   = var.project_id
   workload_identity_pool_id = "terraform-github"
   display_name              = "Terraform GitHub Actions"
 }
 
 resource "google_iam_workload_identity_pool_provider" "github" {
-  project                            = local.project
+  project                            = var.project_id
   workload_identity_pool_id          = google_iam_workload_identity_pool.terraform.workload_identity_pool_id
   workload_identity_pool_provider_id = "github"
   attribute_mapping = {
@@ -69,14 +72,14 @@ resource "google_iam_workload_identity_pool_provider" "github" {
 
 resource "google_service_account" "ci" {
   for_each     = toset(["plan", "apply"])
-  project      = local.project
+  project      = var.project_id
   account_id   = "terraform-${each.key}"
   display_name = "Terraform ${each.key} (GitHub Actions)"
 }
 
 resource "google_project_iam_custom_role" "ci" {
   for_each    = google_service_account.ci
-  project     = local.project
+  project     = var.project_id
   role_id     = each.key == "plan" ? "terraformPlan" : "terraformApply"
   title       = "Terraform ${each.key}"
   description = "Permissions for infrastructure managed by tf-gcp-infra"
@@ -85,7 +88,7 @@ resource "google_project_iam_custom_role" "ci" {
 
 resource "google_project_iam_member" "ci" {
   for_each = google_service_account.ci
-  project  = local.project
+  project  = var.project_id
   role     = google_project_iam_custom_role.ci[each.key].name
   member   = "serviceAccount:${each.value.email}"
 }
@@ -106,19 +109,19 @@ resource "google_service_account_iam_member" "apply_identity" {
 # state prefix, excluding the administrator-managed bootstrap state.
 resource "google_storage_bucket_iam_member" "state" {
   for_each = google_service_account.ci
-  bucket   = "rt-pweb-prod-tfstate-bucket"
+  bucket   = local.state_bucket
   role     = each.key == "plan" ? "roles/storage.objectViewer" : "roles/storage.objectAdmin"
   member   = "serviceAccount:${each.value.email}"
   condition {
     title       = "app-terraform-state"
     description = "Read/write app state and locks, excluding bootstrap state"
-    expression  = "resource.name.startsWith('projects/_/buckets/rt-pweb-prod-tfstate-bucket/objects/terraform/rt-pweb-prod/')"
+    expression  = "resource.name.startsWith('projects/_/buckets/${local.state_bucket}/objects/${local.state_prefix}/')"
   }
 }
 
 # Listing is a bucket-level permission and cannot use an object-prefix condition.
 resource "google_project_iam_custom_role" "state_list" {
-  project     = local.project
+  project     = var.project_id
   role_id     = "terraformStateList"
   title       = "Terraform state listing"
   permissions = ["storage.objects.list"]
@@ -126,17 +129,17 @@ resource "google_project_iam_custom_role" "state_list" {
 
 resource "google_storage_bucket_iam_member" "state_list" {
   for_each = google_service_account.ci
-  bucket   = "rt-pweb-prod-tfstate-bucket"
+  bucket   = local.state_bucket
   role     = google_project_iam_custom_role.state_list.name
   member   = "serviceAccount:${each.value.email}"
 }
 
 resource "google_storage_bucket_iam_member" "plan_lock" {
-  bucket = "rt-pweb-prod-tfstate-bucket"
+  bucket = local.state_bucket
   role   = "roles/storage.objectAdmin"
   member = "serviceAccount:${google_service_account.ci["plan"].email}"
   condition {
     title      = "app-terraform-plan-lock"
-    expression = "resource.name == 'projects/_/buckets/rt-pweb-prod-tfstate-bucket/objects/terraform/rt-pweb-prod/default.tflock'"
+    expression = "resource.name == 'projects/_/buckets/${local.state_bucket}/objects/${local.state_prefix}/default.tflock'"
   }
 }
