@@ -11,4 +11,5 @@ variable "region" {
 variable "spreadsheet_id" {
   description = "Private spreadsheet identifier used by Ghostbuster"
   type        = string
+  sensitive   = true
 }
