@@ -56,11 +56,6 @@ moved {
 }
 
 moved {
-  from = google_pubsub_subscription.ghostbuster_gmail_local
-  to   = module.ghostbuster.google_pubsub_subscription.ghostbuster_gmail_local
-}
-
-moved {
   from = google_pubsub_subscription.ghostbuster_gmail_push
   to   = module.ghostbuster.google_pubsub_subscription.ghostbuster_gmail_push
 }
