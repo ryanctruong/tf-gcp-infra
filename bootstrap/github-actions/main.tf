@@ -59,8 +59,8 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "google.subject"          = "assertion.sub"
     "attribute.repository_id" = "assertion.repository_id"
   }
-  # The numeric repository ID prevents repository name reuse. Trust only this workflow.
-  attribute_condition = "assertion.repository_id == '1486445107' && assertion.repository_owner == 'ryanctruong' && assertion.workflow_ref == 'ryanctruong/tf-gcp-infra/.github/workflows/terraform.yml@' + assertion.ref && (assertion.event_name == 'pull_request' || (assertion.event_name == 'push' && assertion.ref == 'refs/heads/main'))"
+  # Numeric repository and owner IDs prevent name reuse. Trust only this workflow.
+  attribute_condition = "assertion.repository_id == '1486445107' && assertion.repository_owner_id == '353524967' && assertion.workflow_ref == 'ryanctruong/tf-gcp-infra/.github/workflows/terraform.yml@' + assertion.ref && (assertion.event_name == 'pull_request' || (assertion.event_name == 'push' && assertion.ref == 'refs/heads/main'))"
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"
   }
@@ -92,13 +92,13 @@ resource "google_project_iam_member" "ci" {
 resource "google_service_account_iam_member" "plan_identity" {
   service_account_id = google_service_account.ci["plan"].name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.terraform.name}/subject/repo:ryanctruong/tf-gcp-infra:pull_request"
+  member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.terraform.name}/subject/repo:ryanctruong@353524967/tf-gcp-infra@1486445107:pull_request"
 }
 
 resource "google_service_account_iam_member" "apply_identity" {
   service_account_id = google_service_account.ci["apply"].name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.terraform.name}/subject/repo:ryanctruong/tf-gcp-infra:ref:refs/heads/main"
+  member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.terraform.name}/subject/repo:ryanctruong@353524967/tf-gcp-infra@1486445107:ref:refs/heads/main"
 }
 
 # GCS locking needs object writes even for plans. Limit both identities to the app
