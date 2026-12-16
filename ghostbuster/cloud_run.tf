@@ -37,6 +37,10 @@ resource "google_cloud_run_v2_service" "ghostbuster" {
         }
       }
       env {
+        name  = "EMAIL_BLOCKLIST"
+        value = var.email_blocklist
+      }
+      env {
         name  = "GMAIL_CREDENTIALS_FILE"
         value = "/secrets/gmail/credentials.json"
       }
@@ -75,7 +79,7 @@ resource "google_cloud_run_v2_service" "ghostbuster" {
       }
       volume_mounts {
         mount_path = "/secrets/gmail"
-        name       = "ghostbuster-google-user-credentials-rat-lex"
+        name       = "ghostbuster-google-user-credentials-tur-sin"
       }
     }
     scaling {
@@ -85,7 +89,7 @@ resource "google_cloud_run_v2_service" "ghostbuster" {
       min_instance_count      = 0
     }
     volumes {
-      name = "ghostbuster-google-user-credentials-jec-mon"
+      name = "ghostbuster-google-user-credentials-daz-hil"
       secret {
         default_mode = 0
         secret       = "ghostbuster-google-user-credentials"
@@ -97,7 +101,7 @@ resource "google_cloud_run_v2_service" "ghostbuster" {
       }
     }
     volumes {
-      name = "ghostbuster-google-user-credentials-rat-lex"
+      name = "ghostbuster-google-user-credentials-tur-sin"
       secret {
         default_mode = 0
         secret       = "ghostbuster-google-user-credentials"

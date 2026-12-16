@@ -13,3 +13,27 @@ variable "ghostbuster_spreadsheet_id" {
   type        = string
   sensitive   = true
 }
+variable "control_tower_deploy_services" {
+  description = "Enable after publishing images, adding the database secret version, and preparing IAP OAuth."
+  type        = bool
+  default     = false
+}
+variable "control_tower_client_image" {
+  type    = string
+  default = null
+}
+variable "control_tower_api_image" {
+  type    = string
+  default = null
+}
+variable "control_tower_iap_members" {
+  description = "Accounts permitted to access the dashboard; supply through ignored tfvars or CI configuration."
+  type        = set(string)
+}
+
+variable "ghostbuster_email_blocklist" {
+  description = "Ghostbuster EMAIL_BLOCKLIST; supply through ignored tfvars or CI."
+  type        = string
+  sensitive   = true
+  nullable    = false
+}
