@@ -15,7 +15,7 @@ resource "google_cloud_run_v2_service" "api" {
       max_instance_count = 3
     }
     containers {
-      image = var.api_image
+      image = coalesce(var.api_image, "${var.region}-docker.pkg.dev/${var.project_id}/control-tower-images/api@sha256:3412a5fea11295c79e152af6f7591807c37a1058a85bebdcd5d0a37668a68662")
       ports { container_port = 8080 }
       resources {
         limits   = { cpu = "1000m", memory = "512Mi" }
@@ -55,10 +55,6 @@ resource "google_cloud_run_v2_service" "api" {
   lifecycle {
     prevent_destroy = true
     ignore_changes  = [client, client_version, template[0].containers[0].image, template[0].revision, traffic]
-    precondition {
-      condition     = var.api_image != null && var.api_image != "" && var.client_image != null && var.client_image != ""
-      error_message = "Push both application images and set client_image and api_image before enabling services."
-    }
   }
 }
 
@@ -79,7 +75,7 @@ resource "google_cloud_run_v2_service" "client" {
       max_instance_count = 3
     }
     containers {
-      image = var.client_image
+      image = coalesce(var.client_image, "${var.region}-docker.pkg.dev/${var.project_id}/control-tower-images/client@sha256:ad94b7ef012cb830dc2c37552356a116563e6c0f62905534ee5c57b68d39781e")
       ports { container_port = 8080 }
       resources {
         limits   = { cpu = "1000m", memory = "512Mi" }

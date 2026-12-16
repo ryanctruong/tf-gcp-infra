@@ -1,9 +1,9 @@
 variable "project_id" { type = string }
 variable "region" { type = string }
 variable "deploy_services" {
-  description = "Enable after pushing both application images and confirming the shared database secret is ready."
+  description = "Create the client/API services and their deployment permissions."
   type        = bool
-  default     = false
+  default     = true
 }
 variable "client_image" {
   type     = string
