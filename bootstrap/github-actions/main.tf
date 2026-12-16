@@ -23,6 +23,10 @@ locals {
   state_bucket = "${var.project_id}-tfstate-bucket"
   state_prefix = "terraform/${var.project_id}"
   read_permissions = [
+    "serviceusage.services.get", "serviceusage.services.list", "serviceusage.operations.get",
+    "bigquery.datasets.get", "bigquery.datasets.getIamPolicy",
+    "iap.webServices.getIamPolicy",
+
     "resourcemanager.projects.get", "resourcemanager.projects.getIamPolicy",
     "iam.serviceAccounts.get", "iam.serviceAccounts.getIamPolicy", "iam.serviceAccounts.list",
     "run.services.get", "run.services.getIamPolicy", "run.services.list",
@@ -34,6 +38,12 @@ locals {
     "artifactregistry.repositories.get", "artifactregistry.repositories.getIamPolicy",
   ]
   write_permissions = [
+    "serviceusage.services.enable", "serviceusage.services.use",
+    "artifactregistry.repositories.create", "artifactregistry.repositories.update", "artifactregistry.repositories.delete",
+    "secretmanager.secrets.create", "secretmanager.secrets.update", "secretmanager.secrets.delete",
+    "bigquery.datasets.setIamPolicy", "bigquery.datasets.update",
+    "iap.webServices.setIamPolicy",
+
     "resourcemanager.projects.setIamPolicy",
     "iam.serviceAccounts.create", "iam.serviceAccounts.update", "iam.serviceAccounts.delete",
     "iam.serviceAccounts.enable", "iam.serviceAccounts.disable", "iam.serviceAccounts.setIamPolicy",
@@ -142,4 +152,13 @@ resource "google_storage_bucket_iam_member" "plan_lock" {
     title      = "app-terraform-plan-lock"
     expression = "resource.name == 'projects/_/buckets/${local.state_bucket}/objects/${local.state_prefix}/default.tflock'"
   }
+}
+resource "google_project_iam_member" "foundation_ci" {
+  for_each = {
+    plan_wif  = { account = "plan", role = "roles/iam.workloadIdentityPoolViewer" }
+    apply_wif = { account = "apply", role = "roles/iam.workloadIdentityPoolAdmin" }
+  }
+  project = var.project_id
+  role    = each.value.role
+  member  = "serviceAccount:${google_service_account.ci[each.value.account].email}"
 }
