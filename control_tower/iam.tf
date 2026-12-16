@@ -19,6 +19,15 @@ resource "google_artifact_registry_repository_iam_member" "deployer_writer" {
   member     = "serviceAccount:${google_service_account.account["deployer"].email}"
 }
 
+# Terraform creates the initial services and must read their container images.
+resource "google_artifact_registry_repository_iam_member" "terraform_reader" {
+  project    = var.project_id
+  location   = var.region
+  repository = google_artifact_registry_repository.images.repository_id
+  role       = "roles/artifactregistry.reader"
+  member     = "serviceAccount:terraform-apply@${var.project_id}.iam.gserviceaccount.com"
+}
+
 resource "google_secret_manager_secret_iam_member" "api_database" {
   project   = var.project_id
   secret_id = var.database_secret_id

@@ -51,7 +51,12 @@ resource "google_cloud_run_v2_service" "api" {
       }
     }
   }
-  depends_on = [google_secret_manager_secret_iam_member.api_database, google_project_iam_member.api_read, google_bigquery_dataset_iam_member.api_data]
+  depends_on = [
+    google_artifact_registry_repository_iam_member.terraform_reader,
+    google_secret_manager_secret_iam_member.api_database,
+    google_project_iam_member.api_read,
+    google_bigquery_dataset_iam_member.api_data,
+  ]
   lifecycle {
     prevent_destroy = true
     ignore_changes  = [client, client_version, template[0].containers[0].image, template[0].revision, traffic]
@@ -98,7 +103,11 @@ resource "google_cloud_run_v2_service" "client" {
       }
     }
   }
-  depends_on = [google_project_service_identity.iap, google_cloud_run_v2_service_iam_member.client_api_invoker]
+  depends_on = [
+    google_artifact_registry_repository_iam_member.terraform_reader,
+    google_project_service_identity.iap,
+    google_cloud_run_v2_service_iam_member.client_api_invoker,
+  ]
   lifecycle {
     prevent_destroy = true
     ignore_changes  = [client, client_version, template[0].containers[0].image, template[0].revision, traffic]
