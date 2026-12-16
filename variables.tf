@@ -14,17 +14,19 @@ variable "ghostbuster_spreadsheet_id" {
   sensitive   = true
 }
 variable "control_tower_deploy_services" {
-  description = "Enable after publishing images, confirming the shared database secret is ready, and preparing IAP OAuth."
+  description = "Create Control Tower services and their deployment permissions."
   type        = bool
-  default     = false
+  default     = true
 }
 variable "control_tower_client_image" {
-  type    = string
-  default = null
+  description = "Optional initial client image override; otherwise use the published bootstrap digest."
+  type        = string
+  default     = null
 }
 variable "control_tower_api_image" {
-  type    = string
-  default = null
+  description = "Optional initial API image override; otherwise use the published bootstrap digest."
+  type        = string
+  default     = null
 }
 variable "control_tower_iap_members" {
   description = "Accounts permitted to access the dashboard; supply through ignored tfvars or CI configuration."

@@ -14,7 +14,7 @@ env:
   TF_INPUT: 'false'
   TF_VAR_project_id: rt-pweb-prod
   TF_VAR_region: us-central1
-  TF_VAR_control_tower_deploy_services: ${{ vars.CONTROL_TOWER_DEPLOY_SERVICES || 'false' }}
+  TF_VAR_control_tower_deploy_services: 'true'
   TF_VAR_control_tower_client_image: ${{ vars.CONTROL_TOWER_CLIENT_IMAGE || '' }}
   TF_VAR_control_tower_api_image: ${{ vars.CONTROL_TOWER_API_IMAGE || '' }}
   TF_VAR_control_tower_iap_members: ${{ secrets.CONTROL_TOWER_IAP_MEMBERS || vars.CONTROL_TOWER_IAP_MEMBERS || '[]' }}
