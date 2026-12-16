@@ -30,16 +30,13 @@ resource "google_artifact_registry_repository" "images" {
   lifecycle { prevent_destroy = true }
 }
 
-# Only metadata is managed here. Add a read-only database URL out of band;
-# putting secret_data in Terraform would store the password in state.
-resource "google_secret_manager_secret" "database" {
-  project   = var.project_id
-  secret_id = "control-tower-database-url"
-  replication {
-    auto {}
+# The dedicated secret was created during bootstrap. Stop managing it without
+# deleting it; the API now reads the existing shared Neon secret.
+removed {
+  from = google_secret_manager_secret.database
+  lifecycle {
+    destroy = false
   }
-  depends_on = [google_project_service.required]
-  lifecycle { prevent_destroy = true }
 }
 
 # Reuse the existing application deployment pool, with an app-specific provider.

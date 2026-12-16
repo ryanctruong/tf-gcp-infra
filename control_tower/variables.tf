@@ -1,7 +1,7 @@
 variable "project_id" { type = string }
 variable "region" { type = string }
 variable "deploy_services" {
-  description = "Enable after pushing both application images and adding the database secret version."
+  description = "Enable after pushing both application images and confirming the shared database secret is ready."
   type        = bool
   default     = false
 }
@@ -34,8 +34,13 @@ variable "cloud_run_regions" {
   type    = list(string)
   default = ["us-central1"]
 }
-variable "database_secret_version" {
-  description = "Explicit enabled version of the dedicated read-only database URL secret."
+variable "database_secret_id" {
+  description = "Existing database URL secret shared with the other applications."
   type        = string
-  default     = "1"
+  default     = "neon-database-url"
+}
+variable "database_secret_version" {
+  description = "Enabled shared database URL secret version, matching Ghostbuster rotation behavior."
+  type        = string
+  default     = "latest"
 }
