@@ -21,7 +21,7 @@ resource "google_artifact_registry_repository_iam_member" "deployer_writer" {
 
 resource "google_secret_manager_secret_iam_member" "api_database" {
   project   = var.project_id
-  secret_id = google_secret_manager_secret.database.secret_id
+  secret_id = var.database_secret_id
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${google_service_account.account["api"].email}"
 }

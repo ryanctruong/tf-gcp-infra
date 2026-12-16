@@ -14,7 +14,7 @@ variable "ghostbuster_spreadsheet_id" {
   sensitive   = true
 }
 variable "control_tower_deploy_services" {
-  description = "Enable after publishing images, adding the database secret version, and preparing IAP OAuth."
+  description = "Enable after publishing images, confirming the shared database secret is ready, and preparing IAP OAuth."
   type        = bool
   default     = false
 }

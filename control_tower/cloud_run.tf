@@ -25,7 +25,7 @@ resource "google_cloud_run_v2_service" "api" {
         name = "DATABASE_URL"
         value_source {
           secret_key_ref {
-            secret  = google_secret_manager_secret.database.secret_id
+            secret  = var.database_secret_id
             version = var.database_secret_version
           }
         }
